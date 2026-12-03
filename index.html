@@ -1,0 +1,2436 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#5D4037" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>نادي تزدايت نوغلان - نظام المتابعة والانضباط</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sand: {
+              DEFAULT: '#C88A4B',
+              light: '#E6B88A',
+              dark: '#A66D33',
+              bg: '#FDF8F3'
+            },
+            palm: {
+              DEFAULT: '#2E7D32',
+              light: '#4CAF50',
+              dark: '#1B5E20',
+              bg: '#F1F8F2'
+            },
+            earth: {
+              DEFAULT: '#5D4037',
+              light: '#8D6E63',
+              dark: '#3E2723'
+            }
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            tajawal: ['Tajawal', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: #F8F9FA;
+      color: #1F2937;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C88A4B;
+      border-radius: 10px;
+    }
+
+    /* A4 Sheet Styling */
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 14mm 16mm;
+      margin: 0 auto;
+      background: #ffffff;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      border: 1px solid #e5e7eb;
+      box-sizing: border-box;
+      position: relative;
+    }
+
+    @media screen and (max-width: 820px) {
+      .a4-preview-wrapper {
+        overflow-x: auto;
+        padding: 12px;
+      }
+      .a4-sheet {
+        transform-origin: top right;
+      }
+    }
+
+    /* Print Media Query for Exact A4 Output */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+      body * {
+        visibility: hidden;
+      }
+      #print-area,
+      #print-area * {
+        visibility: visible;
+      }
+      #print-area {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: auto;
+        margin: 0;
+        padding: 0;
+        background: #fff !important;
+        box-shadow: none !important;
+        border: none !important;
+        z-index: 99999;
+      }
+      .a4-sheet {
+        width: 100% !important;
+        min-height: auto !important;
+        padding: 6mm 8mm !important;
+        box-shadow: none !important;
+        border: 2px solid #5D4037 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+
+    /* Smooth Card Hover & Active Tap */
+    .tap-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .tap-card:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none no-print"></div>
+
+  <!-- Hidden File Input for Logo Upload -->
+  <input type="file" id="logo-file-input" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+
+  <!-- ========================================================= -->
+  <!-- 1. LOGIN SCREEN (شاشة الدخول بالرقم السري للمسؤولين)       -->
+  <!-- ========================================================= -->
+  <section id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-sand-bg via-white to-palm-bg">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-sand/20 overflow-hidden">
+      <!-- Top Decorative Header -->
+      <div class="bg-gradient-to-l from-earth via-earth-dark to-sand-dark p-6 text-center text-white relative">
+        <div class="w-28 h-28 mx-auto bg-white rounded-3xl p-2 shadow-lg flex items-center justify-center mb-3 border-2 border-sand-light overflow-hidden" id="login-logo-container">
+          <!-- Club Logo rendered dynamically -->
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-wide">نادي تزدايت نوغلان</h1>
+        <p class="text-sand-light text-sm font-medium mt-1">بوابة المتابعة والانضباط • تأسس سنة 2010</p>
+      </div>
+
+      <!-- Login Form -->
+      <div class="p-6 sm:p-8">
+        <div class="text-center mb-6">
+          <span class="inline-block px-3 py-1 rounded-full bg-sand-bg text-earth font-bold text-xs border border-sand/30 mb-2">
+            دخول المسؤولين المعتمدين
+          </span>
+          <h2 class="text-lg font-bold text-gray-800">أدخل الرقم السري الخاص بك</h2>
+          <p class="text-xs text-gray-500 mt-1">يتم تسجيل اسم المسؤول تلقائياً مع كل عملية ضبط أو تعديل</p>
+        </div>
+
+        <form onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label for="pin-input" class="block text-sm font-bold text-gray-700 mb-1.5">الرقم السري (PIN)</label>
+            <div class="relative">
+              <input
+                type="password"
+                id="pin-input"
+                inputmode="numeric"
+                placeholder="••••••••"
+                required
+                class="w-full text-center text-2xl tracking-[0.35em] font-extrabold py-3.5 px-4 rounded-2xl border-2 border-gray-200 focus:border-palm focus:ring-4 focus:ring-palm/15 outline-none transition bg-gray-50 focus:bg-white"
+              />
+              <button
+                type="button"
+                onclick="togglePinVisibility()"
+                class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-earth p-1.5"
+                title="إظهار / إخفاء الرمز"
+              >
+                <svg id="eye-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="login-error" class="hidden text-center text-sm font-bold text-red-600 bg-red-50 border border-red-200 py-2.5 px-3 rounded-xl">
+            الرقم السري غير صحيح، يرجى التأكد والمحاولة مجدداً.
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-l from-palm to-palm-dark hover:from-palm-dark hover:to-palm text-white font-extrabold text-base shadow-lg shadow-palm/30 transition transform active:scale-[0.99] flex items-center justify-center gap-2"
+          >
+            <span>تسجيل الدخول إلى التطبيق</span>
+            <svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+            </svg>
+          </button>
+        </form>
+
+        <!-- Quick Test Accounts Box -->
+        <div class="mt-6 pt-5 border-t border-gray-100">
+          <p class="text-xs font-bold text-gray-500 text-center mb-2.5">دخول تجريبي سريع للمسؤولين المسجلين:</p>
+          <div id="quick-login-list" class="space-y-2">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 2. MAIN APPLICATION SHELL (واجهة التطبيق بعد الدخول)       -->
+  <!-- ========================================================= -->
+  <div id="app-shell" class="hidden flex-1 flex flex-col">
+
+    <!-- Top Sticky App Bar -->
+    <header class="sticky top-0 z-40 bg-gradient-to-l from-earth via-earth-dark to-sand-dark text-white shadow-md no-print">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+        <!-- Club Logo & Title -->
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigateTo('dashboard')">
+          <div id="header-logo-container" class="w-11 h-11 sm:w-12 sm:h-12 bg-white rounded-2xl p-1 shadow flex items-center justify-center shrink-0 overflow-hidden border border-sand-light">
+            <!-- Logo SVG/Img -->
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold leading-tight">نادي تزدايت نوغلان</h1>
+            <div class="flex items-center gap-1.5 text-[11px] sm:text-xs text-sand-light">
+              <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+              <span id="active-official-badge" class="font-semibold truncate max-w-[150px] sm:max-w-[240px]">المسؤول: ...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Controls: Season Selector + Settings + Logout -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- Season Dropdown -->
+          <div class="flex items-center bg-white/15 backdrop-blur-sm rounded-xl px-2 py-1 border border-white/20">
+            <span class="text-[11px] text-sand-light hidden sm:inline ml-1">الموسم:</span>
+            <select
+              id="season-select"
+              onchange="changeSeason(this.value)"
+              class="bg-transparent text-white font-bold text-xs sm:text-sm outline-none cursor-pointer"
+            >
+              <!-- Populated dynamically -->
+            </select>
+            <button
+              onclick="openNewSeasonModal()"
+              title="إضافة موسم دراسي جديد"
+              class="mr-1 w-6 h-6 rounded-lg bg-sand hover:bg-sand-light text-white flex items-center justify-center font-extrabold text-sm transition"
+            >
+              +
+            </button>
+          </div>
+
+          <!-- Officials & Settings Button -->
+          <button
+            onclick="openSettingsModal()"
+            title="إدارة المسؤولين، الشعار، والمزامنة"
+            class="p-2 sm:px-3 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1.5 transition"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span class="hidden md:inline">الإعدادات والمسؤولون</span>
+          </button>
+
+          <!-- Logout Button -->
+          <button
+            onclick="logout()"
+            title="تسجيل الخروج"
+            class="p-2 rounded-xl bg-red-500/80 hover:bg-red-600 text-white transition"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Content Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 no-print">
+
+      <!-- ===================================================== -->
+      <!-- VIEW A: DASHBOARD (الأصناف الأربعة والإحصائيات العامة) -->
+      <!-- ===================================================== -->
+      <div id="view-dashboard" class="space-y-6">
+        <!-- Welcome & Global Stats Banner -->
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 text-xs font-bold text-palm mb-1">
+              <span class="px-2.5 py-0.5 rounded-full bg-palm-bg border border-palm/20">الفترة النشطة: أكتوبر ← جوان</span>
+              <span id="dashboard-season-tag" class="px-2.5 py-0.5 rounded-full bg-sand-bg text-earth border border-sand/20">الموسم 2026 - 2027</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-gray-800">لوحة متابعة أصناف النادي</h2>
+            <p class="text-xs sm:text-sm text-gray-500 mt-0.5">اختر الصنف لضبط الحضور، احتساب النقاط الإضافية، وتقييم الانضباط</p>
+          </div>
+
+          <!-- Quick Global Counters -->
+          <div class="grid grid-cols-3 gap-2.5 w-full md:w-auto">
+            <div class="bg-sand-bg border border-sand/20 rounded-2xl px-3.5 py-2.5 text-center">
+              <div id="stat-total-members" class="text-xl sm:text-2xl font-extrabold text-earth">0</div>
+              <div class="text-[11px] font-bold text-gray-600">إجمالي الأعضاء</div>
+            </div>
+            <div class="bg-palm-bg border border-palm/20 rounded-2xl px-3.5 py-2.5 text-center">
+              <div id="stat-total-ontime" class="text-xl sm:text-2xl font-extrabold text-palm">0</div>
+              <div class="text-[11px] font-bold text-gray-600">حضور في الوقت</div>
+            </div>
+            <div class="bg-blue-50 border border-blue-200 rounded-2xl px-3.5 py-2.5 text-center">
+              <div id="stat-total-points" class="text-xl sm:text-2xl font-extrabold text-blue-700">0</div>
+              <div class="text-[11px] font-bold text-gray-600">نقاط إضافية</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Global Search Bar -->
+        <div class="relative">
+          <input
+            type="text"
+            id="global-search-input"
+            oninput="handleGlobalSearch(this.value)"
+            placeholder="ابحث بالاسم أو اللقب عن أي عضو في جميع الأصناف..."
+            class="w-full bg-white rounded-2xl py-3.5 pr-11 pl-4 shadow-sm border border-gray-200 focus:border-sand focus:ring-4 focus:ring-sand/15 outline-none text-sm font-semibold"
+          />
+          <svg class="w-5 h-5 text-gray-400 absolute right-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+
+        <!-- Global Search Results (Hidden unless searching) -->
+        <div id="global-search-results" class="hidden bg-white rounded-3xl p-4 shadow-md border border-sand/30 space-y-2">
+          <div class="flex items-center justify-between pb-2 border-b border-gray-100">
+            <h3 class="font-extrabold text-sm text-earth">نتائج البحث السريع</h3>
+            <button onclick="clearGlobalSearch()" class="text-xs text-red-600 font-bold hover:underline">إغلاق البحث</button>
+          </div>
+          <div id="global-search-list" class="divide-y divide-gray-100"></div>
+        </div>
+
+        <!-- 4 Category Icons / Cards Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="categories-grid">
+          <!-- Rendered via JS -->
+        </div>
+
+        <!-- Recent Activity Audit Log Preview -->
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-100">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-extrabold text-base text-gray-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sand"></span>
+              آخر التعديلات المسجلة من طرف المسؤولين
+            </h3>
+            <button onclick="openSettingsModal('logs')" class="text-xs font-bold text-palm hover:underline">عرض السجل الكامل</button>
+          </div>
+          <div id="dashboard-recent-logs" class="space-y-2 text-xs">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================== -->
+      <!-- VIEW B: CATEGORY MEMBERS LIST (قائمة أعضاء الصنف)     -->
+      <!-- ===================================================== -->
+      <div id="view-category" class="hidden space-y-5">
+        <!-- Breadcrumb & Actions Header -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <button
+              onclick="navigateTo('dashboard')"
+              class="w-10 h-10 rounded-2xl bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-700 transition shrink-0"
+              title="رجوع للرئيسية"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 id="cat-view-title" class="text-xl sm:text-2xl font-extrabold text-earth">صنف الأصاغر</h2>
+                <span id="cat-view-count" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-palm-bg text-palm border border-palm/20">0 عضو</span>
+              </div>
+              <p id="cat-view-desc" class="text-xs text-gray-500 mt-0.5">إدارة الأعضاء وضبط الحضور والانضباط</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              onclick="printCategoryReport()"
+              class="px-3.5 py-2.5 rounded-2xl bg-sand-bg hover:bg-sand/20 text-earth border border-sand/30 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              <span>طباعة كشف الصنف (A4)</span>
+            </button>
+
+            <button
+              onclick="openMemberFormModal()"
+              class="px-4 py-2.5 rounded-2xl bg-palm hover:bg-palm-dark text-white font-extrabold text-xs sm:text-sm shadow-md shadow-palm/20 flex items-center gap-1.5 transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>إضافة عضو جديد</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Filter Bar -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <input
+              type="text"
+              id="cat-search-input"
+              oninput="renderCategoryMembers()"
+              placeholder="بحث داخل الصنف بالاسم، اللقب، اسم الأب، أو رقم الهاتف..."
+              class="w-full bg-white rounded-2xl py-3 pr-10 pl-4 border border-gray-200 focus:border-palm outline-none text-sm font-semibold"
+            />
+            <svg class="w-4 h-4 text-gray-400 absolute right-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+
+          <select
+            id="cat-sort-select"
+            onchange="renderCategoryMembers()"
+            class="bg-white rounded-2xl py-3 px-4 border border-gray-200 text-sm font-bold text-gray-700 outline-none focus:border-palm"
+          >
+            <option value="name">ترتيب: أبجدي (أ - ي)</option>
+            <option value="points">ترتيب: الأعلى نقاطاً في الحضور</option>
+            <option value="discipline">ترتيب: الأعلى في نقطة الانضباط</option>
+          </select>
+        </div>
+
+        <!-- Members Cards Grid -->
+        <div id="category-members-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- ===================================================== -->
+      <!-- VIEW C: MEMBER PROFILE & TRACKING (ملف العضو التفصيلي) -->
+      <!-- ===================================================== -->
+      <div id="view-member" class="hidden space-y-5">
+        <!-- Top Member Bar -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <button
+              onclick="backToCategory()"
+              class="w-10 h-10 rounded-2xl bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-700 transition shrink-0"
+              title="رجوع لقائمة الصنف"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 id="member-profile-name" class="text-xl sm:text-2xl font-extrabold text-gray-900">الاسم الكامل للعضو</h2>
+                <span id="member-profile-cat-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-sand-bg text-earth border border-sand/30">الصنف</span>
+              </div>
+              <p id="member-profile-lineage" class="text-xs sm:text-sm text-gray-500 mt-0.5">بن ... بن ... | مواليد ...</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              onclick="openMemberA4Preview()"
+              class="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-gradient-to-l from-earth to-sand-dark hover:opacity-95 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              <span>ورقة النتائج السنوية (A4)</span>
+            </button>
+
+            <button
+              onclick="editCurrentMember()"
+              class="px-3.5 py-2.5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+              <span>تعديل البيانات</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Summary KPI Strip for Member -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5" id="member-kpi-strip">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Navigation Tabs inside Member Profile -->
+        <div class="bg-white p-1.5 rounded-2xl shadow-sm border border-gray-200 grid grid-cols-3 gap-1.5">
+          <button
+            onclick="switchMemberTab('attendance')"
+            id="tab-btn-attendance"
+            class="py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition bg-palm text-white shadow"
+          >
+            1. ضبط الحضور والنقاط
+          </button>
+          <button
+            onclick="switchMemberTab('discipline')"
+            id="tab-btn-discipline"
+            class="py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition text-gray-600 hover:bg-gray-100"
+          >
+            2. الانضباط خلال السنة
+          </button>
+          <button
+            onclick="switchMemberTab('info')"
+            id="tab-btn-info"
+            class="py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition text-gray-600 hover:bg-gray-100"
+          >
+            3. البيانات الشخصية
+          </button>
+        </div>
+
+        <!-- TAB 1: ATTENDANCE & POINTS (أكتوبر - جوان) -->
+        <div id="member-tab-attendance" class="space-y-4">
+          <!-- Quick Record Box -->
+          <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-100 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-3">
+              <div>
+                <h3 class="font-extrabold text-base text-gray-800">تسجيل حصة / موعد جديد (أكتوبر ← جوان)</h3>
+                <p class="text-xs text-gray-500">الحضور في الوقت يمنح <strong>+1 نقطة إضافية</strong> تلقائياً، ولا تُخصم أي نقاط عند التأخر أو الغياب.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-bold text-gray-600">الشهر:</label>
+                <select
+                  id="record-month-select"
+                  onchange="syncDateWithMonth(this.value)"
+                  class="bg-sand-bg border border-sand/30 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-extrabold text-earth outline-none"
+                >
+                  <!-- Months Oct to June -->
+                </select>
+                <input
+                  type="date"
+                  id="record-date-input"
+                  class="bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-gray-700 outline-none"
+                />
+              </div>
+            </div>
+
+            <!-- 4 Quick Action Buttons -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <button
+                onclick="recordAttendance('ontime')"
+                class="tap-card p-3.5 rounded-2xl bg-green-50 hover:bg-green-100 border-2 border-green-500 text-green-900 flex flex-col items-center justify-center text-center gap-1 transition"
+              >
+                <span class="w-9 h-9 rounded-full bg-green-600 text-white flex items-center justify-center font-extrabold text-lg">✓</span>
+                <span class="font-extrabold text-sm">حضور في الوقت</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-green-600 text-white">+1 نقطة إضافية</span>
+              </button>
+
+              <button
+                onclick="recordAttendance('late')"
+                class="tap-card p-3.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-400 text-amber-900 flex flex-col items-center justify-center text-center gap-1 transition"
+              >
+                <span class="w-9 h-9 rounded-full bg-amber-500 text-white flex items-center justify-center font-extrabold text-lg">⏰</span>
+                <span class="font-extrabold text-sm">حضور (تأخر)</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">0 نقطة (لا ينقص)</span>
+              </button>
+
+              <button
+                onclick="recordAttendance('excused')"
+                class="tap-card p-3.5 rounded-2xl bg-blue-50 hover:bg-blue-100 border-2 border-blue-400 text-blue-900 flex flex-col items-center justify-center text-center gap-1 transition"
+              >
+                <span class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-extrabold text-lg">📋</span>
+                <span class="font-extrabold text-sm">غياب بعذر</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-200 text-blue-900">0 نقطة</span>
+              </button>
+
+              <button
+                onclick="recordAttendance('unexcused')"
+                class="tap-card p-3.5 rounded-2xl bg-red-50 hover:bg-red-100 border-2 border-red-400 text-red-900 flex flex-col items-center justify-center text-center gap-1 transition"
+              >
+                <span class="w-9 h-9 rounded-full bg-red-600 text-white flex items-center justify-center font-extrabold text-lg">✕</span>
+                <span class="font-extrabold text-sm">غياب بدون عذر</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-200 text-red-900">0 نقطة</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Month Filter & Recorded History -->
+          <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-100 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h3 class="font-extrabold text-base text-gray-800">سجل الحضور والغياب التفصيلي</h3>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-gray-500">تصفية حسب الشهر:</span>
+                <select
+                  id="filter-month-select"
+                  onchange="renderMemberAttendanceHistory()"
+                  class="bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 text-xs font-extrabold text-gray-700 outline-none"
+                >
+                  <option value="ALL">كل الأشهر (أكتوبر ← جوان)</option>
+                  <!-- Populated via JS -->
+                </select>
+              </div>
+            </div>
+
+            <!-- Monthly Mini Summary Bar -->
+            <div id="filtered-month-summary" class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-gray-50 p-3 rounded-2xl border border-gray-100 text-center text-xs">
+              <!-- Populated via JS -->
+            </div>
+
+            <!-- Records List -->
+            <div id="member-attendance-list" class="divide-y divide-gray-100">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: DISCIPLINE EVALUATION (الانضباط خلال السنة - عددي ولفظي) -->
+        <div id="member-tab-discipline" class="hidden">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-gray-100 space-y-5">
+            <div class="border-b border-gray-100 pb-3">
+              <h3 class="font-extrabold text-lg text-gray-800">تقييم الانضباط والسلوك خلال السنة</h3>
+              <p class="text-xs text-gray-500 mt-0.5">يجمع هذا التقييم بين التقدير العددي (من 20) والتقدير اللفظي ويُدرج مباشرة في ورقة النتائج السنوية A4.</p>
+            </div>
+
+            <form onsubmit="saveMemberDiscipline(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Numeric Evaluation -->
+                <div class="bg-sand-bg/60 p-4 rounded-2xl border border-sand/20">
+                  <label class="block text-sm font-extrabold text-earth mb-1.5">1. التقييم العددي للانضباط (من 20)</label>
+                  <div class="flex items-center gap-3">
+                    <input
+                      type="number"
+                      id="disc-numeric-input"
+                      min="0"
+                      max="20"
+                      step="0.5"
+                      required
+                      class="w-32 text-center text-2xl font-extrabold py-2.5 px-3 rounded-xl border-2 border-sand/40 focus:border-earth outline-none bg-white"
+                    />
+                    <span class="text-lg font-extrabold text-gray-500">/ 20</span>
+                  </div>
+                  <p class="text-[11px] text-gray-500 mt-1.5">يمكن إدخال نصف نقطة (مثال: 17.5 أو 19)</p>
+                </div>
+
+                <!-- Verbal Evaluation -->
+                <div class="bg-palm-bg/60 p-4 rounded-2xl border border-palm/20">
+                  <label class="block text-sm font-extrabold text-palm-dark mb-1.5">2. التقييم اللفظي للانضباط</label>
+                  <select
+                    id="disc-verbal-input"
+                    class="w-full py-3 px-4 rounded-xl border-2 border-palm/30 focus:border-palm outline-none bg-white font-extrabold text-base text-gray-800"
+                  >
+                    <option value="ممتاز">ممتاز (قدوة في الانضباط والأخلاق)</option>
+                    <option value="جيد جداً">جيد جداً (منضبط ومواظب)</option>
+                    <option value="جيد">جيد (سلوك حسن عموماً)</option>
+                    <option value="متوسط">متوسط (يحتاج إلى مزيد من الالتزام)</option>
+                    <option value="يحتاج متابعة">يحتاج متابعة وتوجيه</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Behavioral Notes -->
+              <div>
+                <label class="block text-sm font-extrabold text-gray-700 mb-1.5">ملاحظات المسؤولين حول الانضباط والمشاركة خلال الموسم:</label>
+                <textarea
+                  id="disc-notes-input"
+                  rows="3"
+                  placeholder="اكتب ملاحظة تربوية أو تقييمية تظهر في بطاقة النتائج السنوية..."
+                  class="w-full p-3.5 rounded-2xl border border-gray-200 focus:border-palm outline-none text-sm font-medium"
+                ></textarea>
+              </div>
+
+              <div class="flex items-center justify-between pt-2">
+                <span id="disc-last-updated" class="text-xs text-gray-400 font-semibold"></span>
+                <button
+                  type="submit"
+                  class="px-6 py-3 rounded-2xl bg-palm hover:bg-palm-dark text-white font-extrabold text-sm shadow-lg shadow-palm/20 transition"
+                >
+                  حفظ تقييم الانضباط
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- TAB 3: FULL PERSONAL DATA (البيانات الشخصية الكاملة) -->
+        <div id="member-tab-info" class="hidden">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-gray-100 space-y-5">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+              <h3 class="font-extrabold text-lg text-gray-800">بطاقة المعلومات الشخصية والصحية</h3>
+              <button onclick="editCurrentMember()" class="text-xs font-extrabold text-palm hover:underline">تعديل هذه البيانات</button>
+            </div>
+
+            <div id="member-full-details-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 3. MODAL: ADD / EDIT MEMBER (نافذة إضافة أو تعديل عضو)     -->
+  <!-- ========================================================= -->
+  <div id="member-form-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden my-auto">
+      <div class="bg-gradient-to-l from-earth to-sand-dark px-6 py-4 text-white flex items-center justify-between">
+        <h3 id="member-modal-title" class="text-lg font-extrabold">إضافة عضو جديد</h3>
+        <button onclick="closeMemberFormModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <form onsubmit="saveMemberForm(event)" class="p-5 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="edit-member-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-extrabold text-gray-700 mb-1">الصنف *</label>
+            <select id="mf-category" required class="w-full p-2.5 rounded-xl border border-gray-300 bg-gray-50 font-bold text-sm outline-none focus:border-palm">
+              <option value="asaghir">الأصاغر</option>
+              <option value="awasit">الأواسط</option>
+              <option value="akabir">الأكابر</option>
+              <option value="mutakharijin">المتخرجون</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-gray-700 mb-1">الاسم واللقب *</label>
+            <input type="text" id="mf-fullName" required placeholder="مثال: أحمد بن علي" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm font-bold outline-none focus:border-palm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-gray-700 mb-1">اسم الأب *</label>
+            <input type="text" id="mf-fatherName" required placeholder="مثال: محمد" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm font-bold outline-none focus:border-palm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-gray-700 mb-1">اسم الجد *</label>
+            <input type="text" id="mf-grandfatherName" required placeholder="مثال: إبراهيم" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm font-bold outline-none focus:border-palm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-gray-700 mb-1">تاريخ الميلاد *</label>
+            <input type="date" id="mf-dob" required class="w-full p-2.5 rounded-xl border border-gray-300 text-sm font-bold outline-none focus:border-palm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-gray-700 mb-1">مكان الازدياد *</label>
+            <input type="text" id="mf-pob" required placeholder="مثال: غرداية / الوادي" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm font-bold outline-none focus:border-palm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-gray-700 mb-1">الحالة الدراسية *</label>
+            <input type="text" id="mf-education" required placeholder="مثال: الثالثة ثانوي / طالب جامعي / متخرج" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm font-bold outline-none focus:border-palm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-gray-700 mb-1">الحالة الجسمية والصحية *</label>
+            <input type="text" id="mf-health" required placeholder="مثال: سليمة / لائق بدنياً" value="سليمة - لائق بدنياً" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm font-bold outline-none focus:border-palm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-gray-700 mb-1">رقم هاتف الولي *</label>
+            <input type="tel" id="mf-guardianPhone" required placeholder="06XXXXXXXX" dir="ltr" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm font-bold text-right outline-none focus:border-palm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-gray-700 mb-1">رقم الواتساب (WhatsApp)</label>
+            <input type="tel" id="mf-whatsapp" placeholder="2136XXXXXXXX" dir="ltr" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm font-bold text-right outline-none focus:border-palm" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-4 border-t border-gray-100">
+          <button type="button" onclick="closeMemberFormModal()" class="px-5 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm">إلغاء</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-palm hover:bg-palm-dark text-white font-extrabold text-sm shadow">حفظ بيانات العضو</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 4. MODAL: A4 PRINT PREVIEW (معاينة وطباعة ورقة النتائج A4) -->
+  <!-- ========================================================= -->
+  <div id="a4-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex flex-col">
+    <!-- Top Modal Toolbar (Hidden on Print) -->
+    <div class="bg-earth-dark text-white px-4 py-3 flex items-center justify-between shadow-lg no-print">
+      <div class="flex items-center gap-2">
+        <span class="font-extrabold text-sm sm:text-base">معاينة الطباعة الرسمية (مقاس A4)</span>
+        <span class="hidden sm:inline text-xs text-sand-light bg-white/10 px-2.5 py-0.5 rounded-full">جاهز للطباعة أو الحفظ كـ PDF</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          onclick="window.print()"
+          class="px-4 py-2 rounded-xl bg-palm hover:bg-palm-light text-white font-extrabold text-xs sm:text-sm shadow flex items-center gap-1.5 transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>طباعة الورقة (A4)</span>
+        </button>
+        <button
+          onclick="closeA4Modal()"
+          class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm"
+        >
+          إغلاق ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrollable A4 Preview Canvas -->
+    <div class="flex-1 overflow-y-auto p-3 sm:p-6 a4-preview-wrapper" id="print-area">
+      <div id="a4-sheet-content" class="a4-sheet">
+        <!-- Dynamically injected A4 document -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 5. MODAL: SETTINGS, OFFICIALS & SYNC (المسؤولون والمزامنة) -->
+  <!-- ========================================================= -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden my-auto">
+      <div class="bg-gradient-to-l from-earth to-sand-dark px-6 py-4 text-white flex items-center justify-between">
+        <h3 class="text-lg font-extrabold">إعدادات النادي، المسؤولين، والمزامنة</h3>
+        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- Settings Tabs -->
+      <div class="flex border-b border-gray-200 bg-gray-50 px-4 pt-2 gap-2 text-xs sm:text-sm font-extrabold">
+        <button onclick="switchSettingsTab('officials')" id="stab-officials" class="px-4 py-2.5 rounded-t-xl bg-white text-earth border-t border-x border-gray-200">المسؤولون والأرقام السرية</button>
+        <button onclick="switchSettingsTab('branding')" id="stab-branding" class="px-4 py-2.5 rounded-t-xl text-gray-500 hover:text-gray-800">شعار النادي والهاتف</button>
+        <button onclick="switchSettingsTab('logs')" id="stab-logs" class="px-4 py-2.5 rounded-t-xl text-gray-500 hover:text-gray-800">سجل التعديلات</button>
+      </div>
+
+      <div class="p-5 sm:p-6 max-h-[75vh] overflow-y-auto space-y-5">
+        <!-- Sub-tab 1: Officials Management -->
+        <div id="settings-panel-officials" class="space-y-4">
+          <p class="text-xs text-gray-600 bg-sand-bg p-3 rounded-xl border border-sand/20">
+            لكل مسؤول رقمه السري الخاص للدخول إلى التطبيق، ويُحفظ اسمه تلقائياً عند تسجيل الحضور أو تعديل أي بيانات.
+          </p>
+
+          <!-- Add New Official Form -->
+          <form onsubmit="addNewOfficial(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-gray-50 p-3.5 rounded-2xl border border-gray-200">
+            <input type="text" id="new-off-name" required placeholder="الاسم الكامل للمسؤول" class="p-2.5 rounded-xl border border-gray-300 text-xs font-bold outline-none focus:border-palm" />
+            <input type="text" id="new-off-pin" required placeholder="الرقم السري (مثال: 2026)" class="p-2.5 rounded-xl border border-gray-300 text-xs font-bold outline-none focus:border-palm" />
+            <button type="submit" class="py-2.5 px-4 rounded-xl bg-palm hover:bg-palm-dark text-white font-extrabold text-xs">+ إضافة مسؤول</button>
+          </form>
+
+          <!-- Officials List -->
+          <div id="settings-officials-list" class="divide-y divide-gray-100 border border-gray-200 rounded-2xl overflow-hidden">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Sub-tab 2: Club Logo & Mobile App Installation Guide -->
+        <div id="settings-panel-branding" class="hidden space-y-5">
+          <!-- Custom Logo Upload -->
+          <div class="bg-sand-bg/60 p-4 rounded-2xl border border-sand/30 flex flex-col sm:flex-row items-center gap-4">
+            <div id="settings-logo-preview" class="w-24 h-24 bg-white rounded-2xl p-2 shadow border border-sand/30 flex items-center justify-center shrink-0 overflow-hidden"></div>
+            <div class="space-y-2 text-center sm:text-right">
+              <h4 class="font-extrabold text-sm text-earth">شعار نادي تزدايت نوغلان</h4>
+              <p class="text-xs text-gray-600">يمكنك رفع صورة الشعار الرسمية للنادي من هاتفك ليظهر في شاشة الدخول، أعلى التطبيق، وفي ورقة الطباعة A4.</p>
+              <div class="flex flex-wrap justify-center sm:justify-start gap-2">
+                <button onclick="document.getElementById('logo-file-input').click()" class="px-3.5 py-2 rounded-xl bg-earth text-white font-bold text-xs hover:bg-earth-dark">رفع صورة الشعار</button>
+                <button onclick="resetCustomLogo()" class="px-3 py-2 rounded-xl bg-white border border-gray-300 text-gray-700 font-bold text-xs hover:bg-gray-100">استعادة الشعار الافتراضي</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Backup & Sync Instructions -->
+          <div class="bg-blue-50/70 p-4 rounded-2xl border border-blue-200 space-y-3">
+            <h4 class="font-extrabold text-sm text-blue-900">مشاركة البيانات وتثبيت التطبيق على الهواتف</h4>
+            <ul class="text-xs text-blue-950 space-y-1.5 list-disc pr-4 leading-relaxed">
+              <li><strong>لتثبيته كتطبيق على الهاتف (مثل Webetu):</strong> افتح رابط التطبيق في متصفح Chrome (أندرويد) أو Safari (آيفون)، ثم اضغط على قائمة المتصفح واختر <strong>"إضافة إلى الشاشة الرئيسية" (Add to Home Screen)</strong>، وسيظهر بأيقونة النادي مباشرة.</li>
+              <li><strong>لمشاركة النسخة بين المسؤولين فوراً:</strong> يمكنك تصدير ملف البيانات وإرساله عبر واتساب لباقي المسؤولين لاستيراده بضغطة زر، أو ربطه بقاعدة بيانات سحابية مجانية (Firebase) للمزامنة اللحظية التلقائية.</li>
+            </ul>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs">تصدير نسخة احتياطية (JSON)</button>
+              <label class="px-3.5 py-2 rounded-xl bg-white border border-blue-300 text-blue-800 font-bold text-xs cursor-pointer hover:bg-blue-100">
+                استيراد نسخة بيانات
+                <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-tab 3: Audit Logs -->
+        <div id="settings-panel-logs" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-extrabold text-sm text-gray-800">سجل العمليات والتعديلات حسب المسؤول</h4>
+            <button onclick="clearAuditLogs()" class="text-xs text-red-600 font-bold hover:underline">مسح السجل</button>
+          </div>
+          <div id="settings-full-logs" class="space-y-2 max-h-80 overflow-y-auto text-xs">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 6. MODAL: ADD NEW SEASON (إضافة موسم دراسي جديد)          -->
+  <!-- ========================================================= -->
+  <div id="new-season-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden">
+      <div class="bg-earth px-5 py-3.5 text-white flex items-center justify-between">
+        <h3 class="font-extrabold text-base">إضافة موسم جديد</h3>
+        <button onclick="closeNewSeasonModal()" class="text-white/80 hover:text-white font-bold">✕</button>
+      </div>
+      <form onsubmit="createNewSeason(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-extrabold text-gray-700 mb-1">اسم الموسم (أكتوبر ← جوان)</label>
+          <input type="text" id="new-season-name" required placeholder="مثال: 2027 - 2028" class="w-full p-3 rounded-xl border border-gray-300 text-sm font-extrabold text-center outline-none focus:border-palm" />
+        </div>
+        <label class="flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer">
+          <input type="checkbox" id="copy-members-checkbox" checked class="w-4 h-4 accent-palm rounded" />
+          <span>نسخ قائمة الأعضاء الحاليين إلى الموسم الجديد (مع تصفير عدادات الحضور)</span>
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeNewSeasonModal()" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-700 font-bold text-xs">إلغاء</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-palm text-white font-extrabold text-xs">إنشاء الموسم</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                              -->
+  <!-- ========================================================= -->
+  <script>
+    // --- CONSTANTS & CONFIGURATION ---
+    const STORAGE_KEY = 'tizdayt_noughlan_club_db_v1';
+
+    const MONTHS_LIST = [
+      { id: '10', name: 'أكتوبر' },
+      { id: '11', name: 'نوفمبر' },
+      { id: '12', name: 'ديسمبر' },
+      { id: '01', name: 'جانفي' },
+      { id: '02', name: 'فيفري' },
+      { id: '03', name: 'مارس' },
+      { id: '04', name: 'أفريل' },
+      { id: '05', name: 'ماي' },
+      { id: '06', name: 'جوان' }
+    ];
+
+    const CATEGORIES = [
+      {
+        id: 'asaghir',
+        name: 'الأصاغر',
+        desc: 'فئة الناشئين والأصاغر',
+        color: 'from-emerald-600 to-teal-700',
+        badgeBg: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        icon: `<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+      },
+      {
+        id: 'awasit',
+        name: 'الأواسط',
+        desc: 'فئة المتوسطين والشباب الصاعد',
+        color: 'from-amber-600 to-orange-700',
+        badgeBg: 'bg-amber-50 text-amber-800 border-amber-200',
+        icon: `<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`
+      },
+      {
+        id: 'akabir',
+        name: 'الأكابر',
+        desc: 'فئة الكبار والإطارات النشطة',
+        color: 'from-stone-700 to-amber-900',
+        badgeBg: 'bg-stone-100 text-stone-800 border-stone-300',
+        icon: `<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>`
+      },
+      {
+        id: 'mutakharijin',
+        name: 'المتخرجون',
+        desc: 'قدماء النادي والخريجون',
+        color: 'from-sky-700 to-indigo-800',
+        badgeBg: 'bg-sky-50 text-sky-800 border-sky-200',
+        icon: `<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"/></svg>`
+      }
+    ];
+
+    // Default Vector Emblem inspired by Tizdayt Noughlan 2010 logo (Minaret, Desert Arches, Palm Tree)
+    const DEFAULT_LOGO_SVG = `
+      <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <rect width="200" height="200" rx="28" fill="#FAF6F0"/>
+        <!-- Minaret Tower -->
+        <path d="M84 68 L89 24 L94 24 L94 31 L106 31 L106 24 L111 24 L116 68 Z" fill="#C88A4B"/>
+        <polygon points="100,40 95,50 105,50" fill="#FAF6F0"/>
+        <!-- Desert Kasbah & Arches -->
+        <rect x="28" y="88" width="144" height="44" rx="4" fill="#E6B88A"/>
+        <rect x="44" y="72" width="44" height="20" fill="#D99B5E"/>
+        <rect x="112" y="75" width="40" height="18" fill="#D99B5E"/>
+        <!-- Arches -->
+        <path d="M36 132 V112 A6 6 0 0 1 48 112 V132 Z" fill="#3E2723"/>
+        <path d="M54 132 V112 A6 6 0 0 1 66 112 V132 Z" fill="#3E2723"/>
+        <path d="M72 132 V112 A6 6 0 0 1 84 112 V132 Z" fill="#3E2723"/>
+        <path d="M116 132 V112 A6 6 0 0 1 128 112 V132 Z" fill="#3E2723"/>
+        <path d="M134 132 V112 A6 6 0 0 1 146 112 V132 Z" fill="#3E2723"/>
+        <path d="M152 132 V112 A6 6 0 0 1 164 112 V132 Z" fill="#3E2723"/>
+        <!-- Palm Trunk -->
+        <path d="M95 152 Q97 105 97 65 L103 65 Q103 105 105 152 Z" fill="#9E6229"/>
+        <path d="M96 80 L104 84 M96 95 L104 99 M96 110 L104 114 M96 125 L104 129 M96 140 L104 144" stroke="#5D4037" stroke-width="2"/>
+        <!-- Palm Fronds -->
+        <path d="M100 66 Q65 42 30 58 Q62 56 100 68" fill="#2E7D32"/>
+        <path d="M100 66 Q135 42 170 58 Q138 56 100 68" fill="#2E7D32"/>
+        <path d="M100 66 Q60 62 24 86 Q60 76 100 68" fill="#388E3C"/>
+        <path d="M100 66 Q140 62 176 86 Q140 76 100 68" fill="#388E3C"/>
+        <path d="M100 65 Q75 32 52 38 Q78 46 100 66" fill="#4CAF50"/>
+        <path d="M100 65 Q125 32 148 38 Q122 46 100 66" fill="#4CAF50"/>
+        <!-- Arabic Calligraphy Text -->
+        <text x="100" y="170" text-anchor="middle" font-family="Cairo, sans-serif" font-weight="900" font-size="18" fill="#6D3B16">تزدايت نوغلان</text>
+        <text x="100" y="189" text-anchor="middle" font-family="Cairo, sans-serif" font-weight="800" font-size="14" fill="#8D4E20">2010</text>
+      </svg>
+    `;
+
+    // --- STATE & INITIAL DATA ---
+    let db = {
+      customLogo: null,
+      currentSeason: '2026 - 2027',
+      seasons: ['2025 - 2026', '2026 - 2027', '2027 - 2028'],
+      officials: [
+        { id: 'off_1', name: 'فخار زكرياء بن محمد', pin: '10012006' },
+        { id: 'off_2', name: 'لعساكر نذير بن حمودة', pin: '2005' },
+        { id: 'off_3', name: 'صالح و الحاج زكرياء بن عمر', pin: '2004' }
+      ],
+      membersBySeason: {},
+      auditLogs: []
+    };
+
+    let currentUser = null;
+    let currentView = 'dashboard';
+    let currentCategoryId = null;
+    let currentMemberId = null;
+
+    // Seed sample realistic data for Season 2026 - 2027
+    function createInitialSeedData() {
+      const sampleMembers = [
+        {
+          id: 'm_101',
+          category: 'asaghir',
+          fullName: 'بن ساسي يونس',
+          fatherName: 'عبد القادر',
+          grandfatherName: 'ساسي',
+          dob: '2014-05-12',
+          pob: 'غرداية',
+          education: 'السنة الأولى متوسط',
+          health: 'سليمة - لائق بدنياً',
+          guardianPhone: '0661458920',
+          whatsapp: '213661458920',
+          attendance: [
+            { id: 'att_1', month: '10', date: '2026-10-03', status: 'ontime', recordedBy: 'فخار زكرياء بن محمد' },
+            { id: 'att_2', month: '10', date: '2026-10-10', status: 'ontime', recordedBy: 'فخار زكرياء بن محمد' },
+            { id: 'att_3', month: '10', date: '2026-10-17', status: 'late', recordedBy: 'لعساكر نذير بن حمودة' },
+            { id: 'att_4', month: '11', date: '2026-11-07', status: 'ontime', recordedBy: 'فخار زكرياء بن محمد' },
+            { id: 'att_5', month: '11', date: '2026-11-14', status: 'excused', recordedBy: 'صالح و الحاج زكرياء بن عمر' }
+          ],
+          discipline: {
+            numeric: 18.5,
+            verbal: 'ممتاز',
+            notes: 'عضو نشيط ومواظب ويحترم توقيت الحصص وزملاءه.',
+            updatedBy: 'فخار زكرياء بن محمد'
+          }
+        },
+        {
+          id: 'm_102',
+          category: 'asaghir',
+          fullName: 'بوراس أيوب',
+          fatherName: 'إبراهيم',
+          grandfatherName: 'صالح',
+          dob: '2013-09-22',
+          pob: 'الوادي',
+          education: 'السنة الثانية متوسط',
+          health: 'سليمة - لائق بدنياً',
+          guardianPhone: '0772341190',
+          whatsapp: '213772341190',
+          attendance: [
+            { id: 'att_6', month: '10', date: '2026-10-03', status: 'ontime', recordedBy: 'لعساكر نذير بن حمودة' },
+            { id: 'att_7', month: '10', date: '2026-10-10', status: 'unexcused', recordedBy: 'لعساكر نذير بن حمودة' },
+            { id: 'att_8', month: '11', date: '2026-11-07', status: 'ontime', recordedBy: 'لعساكر نذير بن حمودة' }
+          ],
+          discipline: {
+            numeric: 16,
+            verbal: 'جيد جداً',
+            notes: 'تفاعل إيجابي في الأنشطة الجماعية.',
+            updatedBy: 'لعساكر نذير بن حمودة'
+          }
+        },
+        {
+          id: 'm_201',
+          category: 'awasit',
+          fullName: 'قاسمي عبد الرحمن',
+          fatherName: 'عمر',
+          grandfatherName: 'بلقاسم',
+          dob: '2010-02-18',
+          pob: 'غرداية',
+          education: 'السنة الأولى ثانوي',
+          health: 'سليمة - لائق بدنياً',
+          guardianPhone: '0550987612',
+          whatsapp: '213550987612',
+          attendance: [
+            { id: 'att_9', month: '10', date: '2026-10-04', status: 'ontime', recordedBy: 'صالح و الحاج زكرياء بن عمر' },
+            { id: 'att_10', month: '10', date: '2026-10-11', status: 'ontime', recordedBy: 'صالح و الحاج زكرياء بن عمر' },
+            { id: 'att_11', month: '11', date: '2026-11-08', status: 'ontime', recordedBy: 'فخار زكرياء بن محمد' },
+            { id: 'att_12', month: '12', date: '2026-12-01', status: 'ontime', recordedBy: 'فخار زكرياء بن محمد' }
+          ],
+          discipline: {
+            numeric: 19,
+            verbal: 'ممتاز',
+            notes: 'انضباط مثالي وحضور مبكر في جميع المواعيد.',
+            updatedBy: 'صالح و الحاج زكرياء بن عمر'
+          }
+        },
+        {
+          id: 'm_301',
+          category: 'akabir',
+          fullName: 'حاجي مصطفى',
+          fatherName: 'يوسف',
+          grandfatherName: 'أحمد',
+          dob: '2004-11-05',
+          pob: 'غرداية',
+          education: 'طالب جامعي - سنة ثالثة',
+          health: 'سليمة - لائق بدنياً',
+          guardianPhone: '0665123987',
+          whatsapp: '213665123987',
+          attendance: [
+            { id: 'att_13', month: '10', date: '2026-10-05', status: 'ontime', recordedBy: 'فخار زكرياء بن محمد' },
+            { id: 'att_14', month: '11', date: '2026-11-09', status: 'late', recordedBy: 'فخار زكرياء بن محمد' }
+          ],
+          discipline: {
+            numeric: 17.5,
+            verbal: 'جيد جداً',
+            notes: 'يساعد في تأطير فئة الأصاغر.',
+            updatedBy: 'فخار زكرياء بن محمد'
+          }
+        },
+        {
+          id: 'm_401',
+          category: 'mutakharijin',
+          fullName: 'موساوي سليمان',
+          fatherName: 'محمد',
+          grandfatherName: 'موسى',
+          dob: '1998-07-14',
+          pob: 'غرداية',
+          education: 'متخرج - مهندس دولة',
+          health: 'سليمة',
+          guardianPhone: '0770884422',
+          whatsapp: '213770884422',
+          attendance: [
+            { id: 'att_15', month: '10', date: '2026-10-06', status: 'ontime', recordedBy: 'صالح و الحاج زكرياء بن عمر' },
+            { id: 'att_16', month: '11', date: '2026-11-10', status: 'ontime', recordedBy: 'صالح و الحاج زكرياء بن عمر' },
+            { id: 'att_17', month: '12', date: '2026-12-02', status: 'ontime', recordedBy: 'فخار زكرياء بن محمد' }
+          ],
+          discipline: {
+            numeric: 19.5,
+            verbal: 'ممتاز',
+            notes: 'من قدماء النادي الملتزمين والداعمين لأنشطته.',
+            updatedBy: 'صالح و الحاج زكرياء بن عمر'
+          }
+        }
+      ];
+
+      db.membersBySeason['2026 - 2027'] = sampleMembers;
+      db.membersBySeason['2025 - 2026'] = [];
+      db.membersBySeason['2027 - 2028'] = [];
+      db.auditLogs = [
+        {
+          time: '2026/12/03 - 10:15',
+          official: 'فخار زكرياء بن محمد',
+          action: 'تفعيل قاعدة بيانات الموسم 2026 - 2027 لنادي تزدايت نوغلان'
+        }
+      ];
+    }
+
+    // --- STORAGE & INITIALIZATION ---
+    function loadDB() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          db = JSON.parse(saved);
+        } else {
+          createInitialSeedData();
+          saveDB();
+        }
+      } catch (e) {
+        console.error('Error loading DB:', e);
+        createInitialSeedData();
+      }
+    }
+
+    function saveDB() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {
+        showToast('تنبيه: تعذر الحفظ في ذاكرة المتصفح', 'error');
+      }
+    }
+
+    function addAuditLog(actionText) {
+      if (!currentUser) return;
+      const now = new Date();
+      const timeStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} - ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      db.auditLogs.unshift({
+        time: timeStr,
+        official: currentUser.name,
+        action: actionText
+      });
+      if (db.auditLogs.length > 100) db.auditLogs.pop();
+      saveDB();
+    }
+
+    // --- LOGO RENDERING & UPLOAD ---
+    function getLogoHTML() {
+      if (db.customLogo) {
+        return `<img src="${db.customLogo}" alt="شعار نادي تزدايت نوغلان" class="w-full h-full object-contain" />`;
+      }
+      return DEFAULT_LOGO_SVG;
+    }
+
+    function renderAllLogos() {
+      const html = getLogoHTML();
+      const containers = ['login-logo-container', 'header-logo-container', 'settings-logo-preview'];
+      containers.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      });
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        db.customLogo = e.target.result;
+        addAuditLog('تحديث شعار النادي الرسمي');
+        saveDB();
+        renderAllLogos();
+        showToast('تم تحديث شعار النادي بنجاح!', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetCustomLogo() {
+      db.customLogo = null;
+      addAuditLog('استعادة شعار النادي الافتراضي');
+      saveDB();
+      renderAllLogos();
+      showToast('تمت استعادة الشعار الافتراضي', 'info');
+    }
+
+    // --- TOAST NOTIFICATIONS ---
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-palm text-white border-palm-dark',
+        error: 'bg-red-600 text-white border-red-800',
+        info: 'bg-earth text-white border-earth-dark'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-extrabold flex items-center justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100">✕</button>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // --- LOGIN & AUTHENTICATION ---
+    function renderQuickLoginBadges() {
+      const container = document.getElementById('quick-login-list');
+      container.innerHTML = db.officials
+        .map(
+          off => `
+          <button
+            type="button"
+            onclick="quickFillPin('${off.pin}')"
+            class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-gray-50 hover:bg-sand-bg border border-gray-200 hover:border-sand/40 text-xs transition text-right"
+          >
+            <span class="font-bold text-gray-800">${off.name}</span>
+            <span class="font-mono font-extrabold text-earth bg-white px-2 py-0.5 rounded border border-gray-200">PIN: ${off.pin}</span>
+          </button>
+        `
+        )
+        .join('');
+    }
+
+    function quickFillPin(pin) {
+      const input = document.getElementById('pin-input');
+      input.value = pin;
+      document.getElementById('login-error').classList.add('hidden');
+      // Auto submit for smooth UX
+      const official = db.officials.find(o => o.pin === pin);
+      if (official) completeLogin(official);
+    }
+
+    function togglePinVisibility() {
+      const input = document.getElementById('pin-input');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('pin-input').value.trim();
+      const official = db.officials.find(o => o.pin === pin);
+      if (!official) {
+        document.getElementById('login-error').classList.remove('hidden');
+        return;
+      }
+      completeLogin(official);
+    }
+
+    function completeLogin(official) {
+      currentUser = official;
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('pin-input').value = '';
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('active-official-badge').textContent = `المسؤول: ${official.name}`;
+      populateSeasonsDropdown();
+      navigateTo('dashboard');
+      showToast(`مرحباً بك، ${official.name}`, 'success');
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      renderQuickLoginBadges();
+    }
+
+    // --- SEASONS MANAGEMENT ---
+    function populateSeasonsDropdown() {
+      const select = document.getElementById('season-select');
+      select.innerHTML = db.seasons
+        .map(s => `<option value="${s}" ${s === db.currentSeason ? 'selected' : ''}>${s}</option>`)
+        .join('');
+      document.getElementById('dashboard-season-tag').textContent = `الموسم ${db.currentSeason}`;
+    }
+
+    function changeSeason(season) {
+      db.currentSeason = season;
+      if (!db.membersBySeason[season]) {
+        db.membersBySeason[season] = [];
+      }
+      saveDB();
+      document.getElementById('dashboard-season-tag').textContent = `الموسم ${season}`;
+      if (currentView === 'dashboard') renderDashboard();
+      else if (currentView === 'category') renderCategoryView(currentCategoryId);
+      else navigateTo('dashboard');
+      showToast(`تم الانتقال إلى موسم ${season}`, 'info');
+    }
+
+    function openNewSeasonModal() {
+      document.getElementById('new-season-name').value = '';
+      document.getElementById('new-season-modal').classList.remove('hidden');
+    }
+
+    function closeNewSeasonModal() {
+      document.getElementById('new-season-modal').classList.add('hidden');
+    }
+
+    function createNewSeason(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-season-name').value.trim();
+      const copyMembers = document.getElementById('copy-members-checkbox').checked;
+      if (!name) return;
+      if (db.seasons.includes(name)) {
+        showToast('هذا الموسم موجود مسبقاً!', 'error');
+        return;
+      }
+
+      const oldMembers = db.membersBySeason[db.currentSeason] || [];
+      let newMembers = [];
+      if (copyMembers) {
+        newMembers = oldMembers.map(m => ({
+          ...JSON.parse(JSON.stringify(m)),
+          id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          attendance: [],
+          discipline: { numeric: 20, verbal: 'ممتاز', notes: '', updatedBy: currentUser.name }
+        }));
+      }
+
+      db.seasons.push(name);
+      db.membersBySeason[name] = newMembers;
+      db.currentSeason = name;
+      addAuditLog(`إنشاء موسم جديد (${name}) ${copyMembers ? 'مع ترحيل الأعضاء' : ''}`);
+      saveDB();
+      populateSeasonsDropdown();
+      closeNewSeasonModal();
+      navigateTo('dashboard');
+      showToast(`تم إنشاء الموسم ${name} بنجاح`, 'success');
+    }
+
+    // --- HELPER: CALCULATE MEMBER STATS ---
+    function getSeasonMembers() {
+      return db.membersBySeason[db.currentSeason] || [];
+    }
+
+    function calcMemberStats(member, monthFilter = 'ALL') {
+      const records = (member.attendance || []).filter(r => monthFilter === 'ALL' || r.month === monthFilter);
+      let ontime = 0;
+      let late = 0;
+      let excused = 0;
+      let unexcused = 0;
+
+      records.forEach(r => {
+        if (r.status === 'ontime') ontime++;
+        else if (r.status === 'late') late++;
+        else if (r.status === 'excused') excused++;
+        else if (r.status === 'unexcused') unexcused++;
+      });
+
+      const totalPresent = ontime + late;
+      const totalAbsent = excused + unexcused;
+      const bonusPoints = ontime * 1; // +1 point per on-time attendance, 0 deduction
+
+      return {
+        ontime,
+        late,
+        excused,
+        unexcused,
+        totalPresent,
+        totalAbsent,
+        totalSessions: records.length,
+        bonusPoints
+      };
+    }
+
+    // --- NAVIGATION ---
+    function navigateTo(view) {
+      currentView = view;
+      document.getElementById('view-dashboard').classList.add('hidden');
+      document.getElementById('view-category').classList.add('hidden');
+      document.getElementById('view-member').classList.add('hidden');
+
+      if (view === 'dashboard') {
+        document.getElementById('view-dashboard').classList.remove('hidden');
+        renderDashboard();
+      } else if (view === 'category') {
+        document.getElementById('view-category').classList.remove('hidden');
+      } else if (view === 'member') {
+        document.getElementById('view-member').classList.remove('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- VIEW A: DASHBOARD RENDERING ---
+    function renderDashboard() {
+      const members = getSeasonMembers();
+      let totalOntime = 0;
+      let totalPoints = 0;
+
+      members.forEach(m => {
+        const st = calcMemberStats(m);
+        totalOntime += st.ontime;
+        totalPoints += st.bonusPoints;
+      });
+
+      document.getElementById('stat-total-members').textContent = members.length;
+      document.getElementById('stat-total-ontime').textContent = totalOntime;
+      document.getElementById('stat-total-points').textContent = totalPoints;
+
+      // Render 4 Category Cards
+      const grid = document.getElementById('categories-grid');
+      grid.innerHTML = CATEGORIES.map(cat => {
+        const catMembers = members.filter(m => m.category === cat.id);
+        let catOntime = 0;
+        let catPoints = 0;
+        catMembers.forEach(m => {
+          const st = calcMemberStats(m);
+          catOntime += st.ontime;
+          catPoints += st.bonusPoints;
+        });
+
+        return `
+          <div
+            onclick="openCategory('${cat.id}')"
+            class="tap-card cursor-pointer bg-white rounded-3xl shadow-sm hover:shadow-xl border border-gray-100 overflow-hidden flex flex-col justify-between group"
+          >
+            <div class="bg-gradient-to-l ${cat.color} p-5 text-white flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold opacity-85">صنف</span>
+                <h3 class="text-2xl font-extrabold mt-0.5">${cat.name}</h3>
+                <p class="text-[11px] opacity-90 mt-1">${cat.desc}</p>
+              </div>
+              <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center group-hover:scale-110 transition">
+                ${cat.icon}
+              </div>
+            </div>
+
+            <div class="p-4 bg-white flex items-center justify-between text-xs">
+              <div>
+                <span class="text-gray-400 font-bold block">عدد الأعضاء</span>
+                <span class="text-lg font-extrabold text-gray-800">${catMembers.length} عضو</span>
+              </div>
+              <div class="text-left">
+                <span class="text-gray-400 font-bold block">نقاط الحضور</span>
+                <span class="text-base font-extrabold text-palm">+${catPoints} نقطة</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Recent logs
+      const logsContainer = document.getElementById('dashboard-recent-logs');
+      const recent = db.auditLogs.slice(0, 4);
+      if (recent.length === 0) {
+        logsContainer.innerHTML = `<p class="text-gray-400 text-center py-2">لا توجد تعديلات مسجلة بعد.</p>`;
+      } else {
+        logsContainer.innerHTML = recent
+          .map(
+            l => `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 bg-gray-50 px-3.5 py-2.5 rounded-xl border border-gray-100">
+              <span class="font-bold text-gray-800">${l.action}</span>
+              <span class="text-[11px] text-earth font-extrabold shrink-0">بواسطة: ${l.official} (${l.time})</span>
+            </div>
+          `
+          )
+          .join('');
+      }
+    }
+
+    function handleGlobalSearch(query) {
+      const box = document.getElementById('global-search-results');
+      const list = document.getElementById('global-search-list');
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const matches = getSeasonMembers().filter(
+        m =>
+          m.fullName.toLowerCase().includes(q) ||
+          m.fatherName.toLowerCase().includes(q) ||
+          m.guardianPhone.includes(q)
+      );
+
+      box.classList.remove('hidden');
+      if (matches.length === 0) {
+        list.innerHTML = `<p class="text-xs text-gray-500 py-3 text-center">لا يوجد عضو مطابق لعبارة البحث.</p>`;
+        return;
+      }
+
+      list.innerHTML = matches
+        .map(m => {
+          const cat = CATEGORIES.find(c => c.id === m.category);
+          const st = calcMemberStats(m);
+          return `
+            <div onclick="openMemberProfile('${m.id}')" class="py-2.5 px-2 hover:bg-sand-bg/50 rounded-xl cursor-pointer flex items-center justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-sm text-gray-900">${m.fullName} <span class="text-xs font-normal text-gray-500">بن ${m.fatherName}</span></div>
+                <span class="text-[11px] font-bold text-earth">${cat ? cat.name : ''} • الانضباط: ${m.discipline?.numeric ?? 20}/20</span>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-palm-bg text-palm font-extrabold text-xs">+${st.bonusPoints} نقطة</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function clearGlobalSearch() {
+      document.getElementById('global-search-input').value = '';
+      document.getElementById('global-search-results').classList.add('hidden');
+    }
+
+    // --- VIEW B: CATEGORY MEMBERS VIEW ---
+    function openCategory(catId) {
+      currentCategoryId = catId;
+      document.getElementById('cat-search-input').value = '';
+      renderCategoryView(catId);
+      navigateTo('category');
+    }
+
+    function renderCategoryView(catId) {
+      const cat = CATEGORIES.find(c => c.id === catId);
+      if (!cat) return;
+      document.getElementById('cat-view-title').textContent = `صنف ${cat.name}`;
+      document.getElementById('cat-view-desc').textContent = `${cat.desc} • الموسم ${db.currentSeason}`;
+      renderCategoryMembers();
+    }
+
+    function renderCategoryMembers() {
+      const query = document.getElementById('cat-search-input').value.trim().toLowerCase();
+      const sortBy = document.getElementById('cat-sort-select').value;
+
+      let list = getSeasonMembers().filter(m => m.category === currentCategoryId);
+      document.getElementById('cat-view-count').textContent = `${list.length} عضو`;
+
+      if (query) {
+        list = list.filter(
+          m =>
+            m.fullName.toLowerCase().includes(query) ||
+            m.fatherName.toLowerCase().includes(query) ||
+            m.grandfatherName.toLowerCase().includes(query) ||
+            m.guardianPhone.includes(query)
+        );
+      }
+
+      if (sortBy === 'name') {
+        list.sort((a, b) => a.fullName.localeCompare(b.fullName, 'ar'));
+      } else if (sortBy === 'points') {
+        list.sort((a, b) => calcMemberStats(b).bonusPoints - calcMemberStats(a).bonusPoints);
+      } else if (sortBy === 'discipline') {
+        list.sort((a, b) => (b.discipline?.numeric || 0) - (a.discipline?.numeric || 0));
+      }
+
+      const grid = document.getElementById('category-members-grid');
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-dashed border-gray-300">
+            <p class="text-gray-500 font-bold mb-3">لا يوجد أعضاء مسجلون في هذا الصنف حالياً.</p>
+            <button onclick="openMemberFormModal()" class="px-5 py-2.5 rounded-2xl bg-palm text-white font-extrabold text-sm">+ إضافة أول عضو</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list
+        .map(m => {
+          const st = calcMemberStats(m);
+          const discNum = m.discipline?.numeric ?? 20;
+          const discVerb = m.discipline?.verbal ?? 'ممتاز';
+          const cleanWa = (m.whatsapp || m.guardianPhone || '').replace(/\D/g, '');
+
+          return `
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm hover:shadow-md border border-gray-100 flex flex-col justify-between gap-4 transition">
+              <div class="flex items-start justify-between gap-3 cursor-pointer" onclick="openMemberProfile('${m.id}')">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sand to-earth text-white font-extrabold text-lg flex items-center justify-center shrink-0">
+                    ${m.fullName.charAt(0)}
+                  </div>
+                  <div>
+                    <h4 class="font-extrabold text-base text-gray-900 hover:text-palm transition">${m.fullName}</h4>
+                    <p class="text-xs text-gray-500 font-semibold">بن ${m.fatherName} بن ${m.grandfatherName}</p>
+                    <p class="text-[11px] text-gray-400 mt-0.5">${m.education} • مواليد ${m.dob}</p>
+                  </div>
+                </div>
+
+                <div class="text-left shrink-0">
+                  <span class="inline-block px-2.5 py-1 rounded-xl bg-palm-bg text-palm font-extrabold text-xs border border-palm/20">
+                    +${st.bonusPoints} نقطة
+                  </span>
+                  <span class="block text-[11px] font-bold text-earth mt-1">الانضباط: ${discNum}/20</span>
+                </div>
+              </div>
+
+              <!-- Mini Attendance Counters -->
+              <div onclick="openMemberProfile('${m.id}')" class="cursor-pointer grid grid-cols-4 gap-1.5 bg-gray-50 p-2.5 rounded-2xl text-center text-[11px]">
+                <div>
+                  <span class="block font-extrabold text-green-700 text-sm">${st.ontime}</span>
+                  <span class="text-gray-500 font-bold">في الوقت</span>
+                </div>
+                <div>
+                  <span class="block font-extrabold text-amber-600 text-sm">${st.late}</span>
+                  <span class="text-gray-500 font-bold">تأخر</span>
+                </div>
+                <div>
+                  <span class="block font-extrabold text-blue-600 text-sm">${st.excused}</span>
+                  <span class="text-gray-500 font-bold">بعذر</span>
+                </div>
+                <div>
+                  <span class="block font-extrabold text-red-600 text-sm">${st.unexcused}</span>
+                  <span class="text-gray-500 font-bold">بدون عذر</span>
+                </div>
+              </div>
+
+              <!-- Card Footer Actions -->
+              <div class="flex items-center justify-between gap-2 pt-1 border-t border-gray-100">
+                <div class="flex items-center gap-1.5">
+                  <a
+                    href="tel:${m.guardianPhone}"
+                    class="px-2.5 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs flex items-center gap-1"
+                    title="اتصال بالولي"
+                  >
+                    <span>📞</span>
+                    <span dir="ltr">${m.guardianPhone}</span>
+                  </a>
+                  ${
+                    cleanWa
+                      ? `<a href="https://wa.me/${cleanWa}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-xl bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 font-bold text-xs">واتساب</a>`
+                      : ''
+                  }
+                </div>
+
+                <button
+                  onclick="openMemberProfile('${m.id}')"
+                  class="px-3.5 py-1.5 rounded-xl bg-earth hover:bg-earth-dark text-white font-extrabold text-xs transition"
+                >
+                  ضبط وتقييم ←
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // --- ADD / EDIT MEMBER MODAL ---
+    function openMemberFormModal(memberToEdit = null) {
+      const formTitle = document.getElementById('member-modal-title');
+      if (memberToEdit) {
+        formTitle.textContent = `تعديل بيانات: ${memberToEdit.fullName}`;
+        document.getElementById('edit-member-id').value = memberToEdit.id;
+        document.getElementById('mf-category').value = memberToEdit.category;
+        document.getElementById('mf-fullName').value = memberToEdit.fullName;
+        document.getElementById('mf-fatherName').value = memberToEdit.fatherName;
+        document.getElementById('mf-grandfatherName').value = memberToEdit.grandfatherName;
+        document.getElementById('mf-dob').value = memberToEdit.dob;
+        document.getElementById('mf-pob').value = memberToEdit.pob;
+        document.getElementById('mf-education').value = memberToEdit.education;
+        document.getElementById('mf-health').value = memberToEdit.health;
+        document.getElementById('mf-guardianPhone').value = memberToEdit.guardianPhone;
+        document.getElementById('mf-whatsapp').value = memberToEdit.whatsapp || '';
+      } else {
+        formTitle.textContent = 'تسجيل عضو جديد في النادي';
+        document.getElementById('edit-member-id').value = '';
+        document.getElementById('mf-category').value = currentCategoryId || 'asaghir';
+        document.getElementById('mf-fullName').value = '';
+        document.getElementById('mf-fatherName').value = '';
+        document.getElementById('mf-grandfatherName').value = '';
+        document.getElementById('mf-dob').value = '';
+        document.getElementById('mf-pob').value = '';
+        document.getElementById('mf-education').value = '';
+        document.getElementById('mf-health').value = 'سليمة - لائق بدنياً';
+        document.getElementById('mf-guardianPhone').value = '';
+        document.getElementById('mf-whatsapp').value = '';
+      }
+      document.getElementById('member-form-modal').classList.remove('hidden');
+    }
+
+    function closeMemberFormModal() {
+      document.getElementById('member-form-modal').classList.add('hidden');
+    }
+
+    function saveMemberForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-member-id').value;
+      const memberData = {
+        category: document.getElementById('mf-category').value,
+        fullName: document.getElementById('mf-fullName').value.trim(),
+        fatherName: document.getElementById('mf-fatherName').value.trim(),
+        grandfatherName: document.getElementById('mf-grandfatherName').value.trim(),
+        dob: document.getElementById('mf-dob').value,
+        pob: document.getElementById('mf-pob').value.trim(),
+        education: document.getElementById('mf-education').value.trim(),
+        health: document.getElementById('mf-health').value.trim(),
+        guardianPhone: document.getElementById('mf-guardianPhone').value.trim(),
+        whatsapp: document.getElementById('mf-whatsapp').value.trim()
+      };
+
+      const members = getSeasonMembers();
+      if (id) {
+        const idx = members.findIndex(m => m.id === id);
+        if (idx !== -1) {
+          members[idx] = { ...members[idx], ...memberData };
+          addAuditLog(`تعديل البيانات الشخصية للعضو: ${memberData.fullName}`);
+          showToast('تم تحديث بيانات العضو بنجاح', 'success');
+        }
+      } else {
+        const newMember = {
+          id: 'm_' + Date.now(),
+          ...memberData,
+          attendance: [],
+          discipline: {
+            numeric: 20,
+            verbal: 'ممتاز',
+            notes: '',
+            updatedBy: currentUser.name
+          }
+        };
+        members.push(newMember);
+        addAuditLog(`إضافة عضو جديد (${memberData.fullName}) إلى صنف ${CATEGORIES.find(c => c.id === memberData.category)?.name}`);
+        showToast('تمت إضافة العضو الجديد بنجاح', 'success');
+      }
+
+      saveDB();
+      closeMemberFormModal();
+
+      if (currentView === 'member' && id) {
+        openMemberProfile(id);
+      } else {
+        currentCategoryId = memberData.category;
+        openCategory(currentCategoryId);
+      }
+    }
+
+    // --- VIEW C: MEMBER PROFILE, ATTENDANCE, DISCIPLINE ---
+    function getActiveMember() {
+      return getSeasonMembers().find(m => m.id === currentMemberId);
+    }
+
+    function openMemberProfile(memberId) {
+      currentMemberId = memberId;
+      const member = getActiveMember();
+      if (!member) return;
+
+      currentCategoryId = member.category;
+      const cat = CATEGORIES.find(c => c.id === member.category);
+
+      document.getElementById('member-profile-name').textContent = member.fullName;
+      document.getElementById('member-profile-cat-badge').textContent = `صنف ${cat ? cat.name : ''}`;
+      document.getElementById('member-profile-lineage').textContent = `بن ${member.fatherName} بن ${member.grandfatherName} • مواليد ${member.dob} (${member.pob})`;
+
+      // Setup Month Dropdowns (Oct -> June)
+      const monthOptions = MONTHS_LIST.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+      document.getElementById('record-month-select').innerHTML = monthOptions;
+      document.getElementById('filter-month-select').innerHTML = `<option value="ALL">كل الأشهر (أكتوبر ← جوان)</option>` + monthOptions;
+
+      // Default date input to today
+      const today = new Date();
+      document.getElementById('record-date-input').value = today.toISOString().split('T')[0];
+
+      renderMemberKPIs();
+      renderMemberAttendanceHistory();
+      loadMemberDisciplineForm();
+      renderMemberFullInfoTab();
+
+      switchMemberTab('attendance');
+      navigateTo('member');
+    }
+
+    function backToCategory() {
+      if (currentCategoryId) {
+        openCategory(currentCategoryId);
+      } else {
+        navigateTo('dashboard');
+      }
+    }
+
+    function editCurrentMember() {
+      const m = getActiveMember();
+      if (m) openMemberFormModal(m);
+    }
+
+    function switchMemberTab(tabName) {
+      const tabs = ['attendance', 'discipline', 'info'];
+      tabs.forEach(t => {
+        const panel = document.getElementById(`member-tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.className = 'py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition bg-palm text-white shadow';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition text-gray-600 hover:bg-gray-100';
+        }
+      });
+    }
+
+    function renderMemberKPIs() {
+      const m = getActiveMember();
+      if (!m) return;
+      const st = calcMemberStats(m, 'ALL');
+      const disc = m.discipline || { numeric: 20, verbal: 'ممتاز' };
+
+      document.getElementById('member-kpi-strip').innerHTML = `
+        <div class="bg-green-50 border border-green-200 rounded-2xl p-3 text-center">
+          <div class="text-xl font-extrabold text-green-700">${st.ontime}</div>
+          <div class="text-[11px] font-bold text-green-900">حضور في الوقت</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-center">
+          <div class="text-xl font-extrabold text-amber-600">${st.late}</div>
+          <div class="text-[11px] font-bold text-amber-900">حالات التأخر</div>
+        </div>
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3 text-center">
+          <div class="text-xl font-extrabold text-blue-600">${st.excused}</div>
+          <div class="text-[11px] font-bold text-blue-900">غياب بعذر</div>
+        </div>
+        <div class="bg-red-50 border border-red-200 rounded-2xl p-3 text-center">
+          <div class="text-xl font-extrabold text-red-600">${st.unexcused}</div>
+          <div class="text-[11px] font-bold text-red-900">غياب بدون عذر</div>
+        </div>
+        <div class="bg-palm text-white rounded-2xl p-3 text-center shadow-sm">
+          <div class="text-xl font-extrabold">+${st.bonusPoints}</div>
+          <div class="text-[11px] font-bold opacity-95">النقاط الإضافية</div>
+        </div>
+        <div class="bg-earth text-white rounded-2xl p-3 text-center shadow-sm">
+          <div class="text-xl font-extrabold">${disc.numeric}/20</div>
+          <div class="text-[11px] font-bold text-sand-light">${disc.verbal}</div>
+        </div>
+      `;
+    }
+
+    function syncDateWithMonth(monthId) {
+      const dateInput = document.getElementById('record-date-input');
+      const currentVal = dateInput.value || new Date().toISOString().split('T')[0];
+      const parts = currentVal.split('-');
+      if (parts.length === 3) {
+        dateInput.value = `${parts[0]}-${monthId}-${parts[2]}`;
+      }
+    }
+
+    function recordAttendance(status) {
+      const m = getActiveMember();
+      if (!m) return;
+
+      const month = document.getElementById('record-month-select').value;
+      const date = document.getElementById('record-date-input').value || new Date().toISOString().split('T')[0];
+      const monthName = MONTHS_LIST.find(x => x.id === month)?.name || '';
+
+      const statusLabels = {
+        ontime: 'حضور في الوقت (+1 نقطة)',
+        late: 'حضور متأخر (0 نقطة)',
+        excused: 'غياب بعذر',
+        unexcused: 'غياب بدون عذر'
+      };
+
+      m.attendance.unshift({
+        id: 'att_' + Date.now(),
+        month,
+        date,
+        status,
+        recordedBy: currentUser.name
+      });
+
+      addAuditLog(`تسجيل [${statusLabels[status]}] للعضو ${m.fullName} (شهر ${monthName})`);
+      saveDB();
+      renderMemberKPIs();
+      renderMemberAttendanceHistory();
+      showToast(`تم تسجيل: ${statusLabels[status]}`, status === 'ontime' ? 'success' : 'info');
+    }
+
+    function deleteAttendanceRecord(attId) {
+      const m = getActiveMember();
+      if (!m) return;
+      m.attendance = m.attendance.filter(r => r.id !== attId);
+      addAuditLog(`حذف سجل حضور/غياب للعضو ${m.fullName}`);
+      saveDB();
+      renderMemberKPIs();
+      renderMemberAttendanceHistory();
+      showToast('تم حذف السجل وتحديث المجموع تلقائياً', 'info');
+    }
+
+    function renderMemberAttendanceHistory() {
+      const m = getActiveMember();
+      if (!m) return;
+      const filterMonth = document.getElementById('filter-month-select').value;
+      const st = calcMemberStats(m, filterMonth);
+
+      document.getElementById('filtered-month-summary').innerHTML = `
+        <div><span class="font-extrabold text-gray-800 text-sm block">${st.totalPresent}</span><span class="text-gray-500">مجموع الحضور</span></div>
+        <div><span class="font-extrabold text-green-700 text-sm block">${st.ontime}</span><span class="text-gray-500">في الوقت</span></div>
+        <div><span class="font-extrabold text-amber-600 text-sm block">${st.late}</span><span class="text-gray-500">تأخر</span></div>
+        <div><span class="font-extrabold text-red-600 text-sm block">${st.totalAbsent}</span><span class="text-gray-500">مجموع الغيابات</span></div>
+        <div><span class="font-extrabold text-palm text-sm block">+${st.bonusPoints}</span><span class="text-gray-500">نقاط مكتسبة</span></div>
+      `;
+
+      const records = (m.attendance || []).filter(r => filterMonth === 'ALL' || r.month === filterMonth);
+      const listEl = document.getElementById('member-attendance-list');
+
+      if (records.length === 0) {
+        listEl.innerHTML = `<p class="text-center text-xs text-gray-400 py-6">لا توجد حصص مسجلة في هذه الفترة.</p>`;
+        return;
+      }
+
+      const badgeMap = {
+        ontime: { text: 'حضور في الوقت (+1 نقطة)', cls: 'bg-green-100 text-green-800 border-green-300' },
+        late: { text: 'تأخر (0 نقطة)', cls: 'bg-amber-100 text-amber-800 border-amber-300' },
+        excused: { text: 'غياب بعذر', cls: 'bg-blue-100 text-blue-800 border-blue-300' },
+        unexcused: { text: 'غياب بدون عذر', cls: 'bg-red-100 text-red-800 border-red-300' }
+      };
+
+      listEl.innerHTML = records
+        .map(r => {
+          const mObj = MONTHS_LIST.find(x => x.id === r.month);
+          const b = badgeMap[r.status] || badgeMap.ontime;
+          return `
+            <div class="py-3 flex items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-1 rounded-xl border text-xs font-extrabold ${b.cls}">${b.text}</span>
+                <span class="text-xs font-extrabold text-gray-700">شهر ${mObj ? mObj.name : r.month} (${r.date})</span>
+                <span class="text-[11px] text-gray-400">• سجلها: ${r.recordedBy || 'مسؤول'}</span>
+              </div>
+              <button
+                onclick="deleteAttendanceRecord('${r.id}')"
+                title="حذف السجل"
+                class="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function loadMemberDisciplineForm() {
+      const m = getActiveMember();
+      if (!m) return;
+      const disc = m.discipline || { numeric: 20, verbal: 'ممتاز', notes: '', updatedBy: '' };
+      document.getElementById('disc-numeric-input').value = disc.numeric;
+      document.getElementById('disc-verbal-input').value = disc.verbal;
+      document.getElementById('disc-notes-input').value = disc.notes || '';
+      document.getElementById('disc-last-updated').textContent = disc.updatedBy ? `آخر تقييم بواسطة: ${disc.updatedBy}` : '';
+    }
+
+    function saveMemberDiscipline(e) {
+      e.preventDefault();
+      const m = getActiveMember();
+      if (!m) return;
+
+      const numeric = parseFloat(document.getElementById('disc-numeric-input').value);
+      const verbal = document.getElementById('disc-verbal-input').value;
+      const notes = document.getElementById('disc-notes-input').value.trim();
+
+      m.discipline = {
+        numeric: isNaN(numeric) ? 0 : numeric,
+        verbal,
+        notes,
+        updatedBy: currentUser.name
+      };
+
+      addAuditLog(`تحديث تقييم الانضباط للعضو ${m.fullName} (${numeric}/20 - ${verbal})`);
+      saveDB();
+      renderMemberKPIs();
+      loadMemberDisciplineForm();
+      showToast('تم حفظ تقييم الانضباط بنجاح', 'success');
+    }
+
+    function renderMemberFullInfoTab() {
+      const m = getActiveMember();
+      if (!m) return;
+      const cleanWa = (m.whatsapp || m.guardianPhone || '').replace(/\D/g, '');
+      const fields = [
+        { label: 'الاسم واللقب', val: m.fullName },
+        { label: 'اسم الأب', val: m.fatherName },
+        { label: 'اسم الجد', val: m.grandfatherName },
+        { label: 'تاريخ الميلاد', val: m.dob },
+        { label: 'مكان الازدياد', val: m.pob },
+        { label: 'الحالة الدراسية', val: m.education },
+        { label: 'الحالة الجسمية والصحية', val: m.health },
+        { label: 'رقم هاتف الولي', val: `<a href="tel:${m.guardianPhone}" class="text-palm underline" dir="ltr">${m.guardianPhone}</a>` },
+        {
+          label: 'رقم الواتساب',
+          val: cleanWa
+            ? `<a href="https://wa.me/${cleanWa}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-green-100 text-green-800 text-xs font-extrabold">مراسلة واتساب (${m.whatsapp || m.guardianPhone})</a>`
+            : 'غير مسجل'
+        }
+      ];
+
+      document.getElementById('member-full-details-grid').innerHTML = fields
+        .map(
+          f => `
+          <div class="bg-gray-50 p-3.5 rounded-2xl border border-gray-100">
+            <span class="block text-[11px] font-bold text-gray-400 mb-1">${f.label}</span>
+            <div class="text-sm font-extrabold text-gray-800">${f.val}</div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    // --- A4 OFFICIAL PRINT REPORTS (بطاقة العضو الفردية + كشف الصنف) ---
+    function openMemberA4Preview() {
+      const m = getActiveMember();
+      if (!m) return;
+      const cat = CATEGORIES.find(c => c.id === m.category);
+      const totalStats = calcMemberStats(m, 'ALL');
+      const disc = m.discipline || { numeric: 20, verbal: 'ممتاز', notes: '' };
+      const todayStr = new Date().toLocaleDateString('ar-DZ');
+
+      // Generate rows for each of the 9 months (October to June)
+      const monthlyRows = MONTHS_LIST.map(mo => {
+        const st = calcMemberStats(m, mo.id);
+        return `
+          <tr class="border-b border-gray-300 text-center">
+            <td class="py-1.5 px-2 font-bold bg-gray-50 border-l border-gray-300 text-right">${mo.name}</td>
+            <td class="py-1.5 px-2 border-l border-gray-300 font-bold text-green-800">${st.ontime}</td>
+            <td class="py-1.5 px-2 border-l border-gray-300">${st.late}</td>
+            <td class="py-1.5 px-2 border-l border-gray-300">${st.excused}</td>
+            <td class="py-1.5 px-2 border-l border-gray-300 text-red-700">${st.unexcused}</td>
+            <td class="py-1.5 px-2 font-extrabold text-palm-dark bg-green-50/50">+${st.bonusPoints}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('a4-sheet-content').innerHTML = `
+        <div class="border-2 border-earth p-5 h-full flex flex-col justify-between text-gray-900">
+          <!-- Official Header -->
+          <div>
+            <div class="flex items-center justify-between border-b-2 border-earth pb-3 mb-4">
+              <div class="text-right space-y-0.5">
+                <div class="text-xs font-bold text-earth">الجمهورية الجزائرية الديمقراطية الشعبية</div>
+                <h1 class="text-xl font-extrabold text-earth-dark">نادي تزدايت نوغلان</h1>
+                <p class="text-xs font-bold text-gray-600">تأسس سنة 2010 • لجنة المتابعة والانضباط</p>
+              </div>
+
+              <div class="w-20 h-20 border border-sand rounded-2xl p-1 flex items-center justify-center bg-white">
+                ${getLogoHTML()}
+              </div>
+
+              <div class="text-left space-y-1">
+                <div class="px-3 py-1 rounded-lg bg-sand-bg border border-sand text-xs font-extrabold text-earth">
+                  الموسم: ${db.currentSeason}
+                </div>
+                <div class="text-xs font-bold text-gray-600">الصنف: <span class="text-black font-extrabold">${cat ? cat.name : ''}</span></div>
+                <div class="text-[11px] text-gray-500">التاريخ: ${todayStr}</div>
+              </div>
+            </div>
+
+            <!-- Document Title -->
+            <div class="text-center my-3">
+              <span class="inline-block px-6 py-1.5 rounded-xl bg-earth text-white font-extrabold text-base tracking-wide">
+                كشف النتائج السنوية والحضور والانضباط (أكتوبر - جوان)
+              </span>
+            </div>
+
+            <!-- Member Personal Information Grid -->
+            <div class="border border-gray-400 rounded-xl overflow-hidden mb-4 text-xs">
+              <div class="bg-sand-bg px-3 py-1.5 font-extrabold text-earth border-b border-gray-400">أولاً: المعلومات الشخصية للعضو</div>
+              <div class="grid grid-cols-3 divide-x divide-x-reverse divide-gray-300 border-b border-gray-300">
+                <div class="p-2"><span class="text-gray-500">الاسم واللقب:</span> <strong class="text-sm">${m.fullName}</strong></div>
+                <div class="p-2"><span class="text-gray-500">اسم الأب:</span> <strong>${m.fatherName}</strong></div>
+                <div class="p-2"><span class="text-gray-500">اسم الجد:</span> <strong>${m.grandfatherName}</strong></div>
+              </div>
+              <div class="grid grid-cols-3 divide-x divide-x-reverse divide-gray-300 border-b border-gray-300">
+                <div class="p-2"><span class="text-gray-500">تاريخ الميلاد:</span> <strong>${m.dob}</strong></div>
+                <div class="p-2"><span class="text-gray-500">مكان الازدياد:</span> <strong>${m.pob}</strong></div>
+                <div class="p-2"><span class="text-gray-500">الحالة الدراسية:</span> <strong>${m.education}</strong></div>
+              </div>
+              <div class="grid grid-cols-3 divide-x divide-x-reverse divide-gray-300">
+                <div class="p-2"><span class="text-gray-500">الحالة الجسمية:</span> <strong>${m.health}</strong></div>
+                <div class="p-2"><span class="text-gray-500">هاتف الولي:</span> <strong dir="ltr">${m.guardianPhone}</strong></div>
+                <div class="p-2"><span class="text-gray-500">رقم الواتساب:</span> <strong dir="ltr">${m.whatsapp || m.guardianPhone}</strong></div>
+              </div>
+            </div>
+
+            <!-- Monthly Attendance Table (Oct -> June) -->
+            <div class="mb-4">
+              <div class="text-xs font-extrabold text-earth mb-1.5">ثانياً: جدول ضبط الحضور والغياب والنقاط الإضافية (أكتوبر ← جوان)</div>
+              <table class="w-full border-collapse border border-gray-400 text-xs">
+                <thead>
+                  <tr class="bg-earth text-white">
+                    <th class="py-2 px-2 text-right border-l border-gray-400">الشهر</th>
+                    <th class="py-2 px-2 border-l border-gray-400">الحضور في الوقت</th>
+                    <th class="py-2 px-2 border-l border-gray-400">التأخر</th>
+                    <th class="py-2 px-2 border-l border-gray-400">غياب بعذر</th>
+                    <th class="py-2 px-2 border-l border-gray-400">غياب بدون عذر</th>
+                    <th class="py-2 px-2">النقاط الإضافية (+1)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${monthlyRows}
+                </tbody>
+                <tfoot>
+                  <tr class="bg-sand-bg font-extrabold text-center border-t-2 border-earth text-xs">
+                    <td class="py-2 px-2 text-right border-l border-gray-400 text-earth-dark">المجموع السنوي العام</td>
+                    <td class="py-2 px-2 border-l border-gray-400 text-green-800 text-sm">${totalStats.ontime}</td>
+                    <td class="py-2 px-2 border-l border-gray-400">${totalStats.late}</td>
+                    <td class="py-2 px-2 border-l border-gray-400">${totalStats.excused}</td>
+                    <td class="py-2 px-2 border-l border-gray-400 text-red-700">${totalStats.unexcused}</td>
+                    <td class="py-2 px-2 text-palm-dark text-sm">+${totalStats.bonusPoints} نقطة</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <!-- Discipline & Final Result Box -->
+            <div class="border border-gray-400 rounded-xl overflow-hidden text-xs mb-4">
+              <div class="bg-palm-bg px-3 py-1.5 font-extrabold text-palm-dark border-b border-gray-400">ثالثاً: تقييم الانضباط والنتيجة النهائية للموسم</div>
+              <div class="grid grid-cols-3 divide-x divide-x-reverse divide-gray-300 border-b border-gray-300 text-center">
+                <div class="p-2.5">
+                  <span class="block text-gray-500 mb-0.5">التقييم العددي للانضباط</span>
+                  <strong class="text-base text-earth-dark">${disc.numeric} / 20</strong>
+                </div>
+                <div class="p-2.5">
+                  <span class="block text-gray-500 mb-0.5">التقييم اللفظي</span>
+                  <strong class="text-base text-palm-dark">${disc.verbal}</strong>
+                </div>
+                <div class="p-2.5">
+                  <span class="block text-gray-500 mb-0.5">رصيد نقاط الحضور في الوقت</span>
+                  <strong class="text-base text-blue-800">+${totalStats.bonusPoints} نقطة</strong>
+                </div>
+              </div>
+              <div class="p-2.5 bg-gray-50">
+                <span class="font-bold text-gray-600">ملاحظات المسؤولين: </span>
+                <span class="font-semibold text-gray-800">${disc.notes || 'عضو منضبط ومواظب على أنشطة النادي.'}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Official Signatures Footer -->
+          <div class="pt-3 border-t border-gray-300 flex items-start justify-between text-xs px-4 pb-6">
+            <div class="text-center">
+              <p class="font-extrabold text-gray-800">إمضاء المسؤول المكلف بالمتابعة</p>
+              <p class="text-[11px] text-gray-600 mt-0.5">${currentUser ? currentUser.name : ''}</p>
+              <div class="h-14"></div>
+            </div>
+            <div class="text-center">
+              <p class="font-extrabold text-gray-800">ختم وتوقيع إدارة نادي تزدايت نوغلان</p>
+              <div class="h-16"></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('a4-modal').classList.remove('hidden');
+    }
+
+    function printCategoryReport() {
+      const cat = CATEGORIES.find(c => c.id === currentCategoryId);
+      if (!cat) return;
+      const members = getSeasonMembers().filter(m => m.category === currentCategoryId);
+      const todayStr = new Date().toLocaleDateString('ar-DZ');
+
+      const rows = members
+        .map((m, idx) => {
+          const st = calcMemberStats(m, 'ALL');
+          const disc = m.discipline || { numeric: 20, verbal: 'ممتاز' };
+          return `
+            <tr class="border-b border-gray-300 text-center">
+              <td class="py-1.5 px-1.5 border-l border-gray-300 font-bold">${idx + 1}</td>
+              <td class="py-1.5 px-2 border-l border-gray-300 text-right font-extrabold">${m.fullName} بن ${m.fatherName}</td>
+              <td class="py-1.5 px-1.5 border-l border-gray-300 text-green-800 font-bold">${st.ontime}</td>
+              <td class="py-1.5 px-1.5 border-l border-gray-300">${st.late}</td>
+              <td class="py-1.5 px-1.5 border-l border-gray-300">${st.excused}</td>
+              <td class="py-1.5 px-1.5 border-l border-gray-300 text-red-700">${st.unexcused}</td>
+              <td class="py-1.5 px-1.5 border-l border-gray-300 font-extrabold text-palm-dark">+${st.bonusPoints}</td>
+              <td class="py-1.5 px-2 font-bold">${disc.numeric}/20 (${disc.verbal})</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      document.getElementById('a4-sheet-content').innerHTML = `
+        <div class="border-2 border-earth p-5 h-full flex flex-col justify-between text-gray-900">
+          <div>
+            <div class="flex items-center justify-between border-b-2 border-earth pb-3 mb-4">
+              <div>
+                <h1 class="text-xl font-extrabold text-earth-dark">نادي تزدايت نوغلان</h1>
+                <p class="text-xs font-bold text-gray-600">الحصيلة السنوية الشاملة (أكتوبر - جوان)</p>
+              </div>
+              <div class="w-16 h-16 border border-sand rounded-xl p-1 flex items-center justify-center">
+                ${getLogoHTML()}
+              </div>
+              <div class="text-left text-xs space-y-0.5">
+                <div class="font-extrabold text-earth">الصنف: ${cat.name}</div>
+                <div class="font-bold">الموسم: ${db.currentSeason}</div>
+                <div class="text-gray-500">التاريخ: ${todayStr}</div>
+              </div>
+            </div>
+
+            <table class="w-full border-collapse border border-gray-400 text-xs">
+              <thead>
+                <tr class="bg-earth text-white">
+                  <th class="py-2 px-1.5 border-l border-gray-400">#</th>
+                  <th class="py-2 px-2 text-right border-l border-gray-400">الاسم واللقب واسم الأب</th>
+                  <th class="py-2 px-1.5 border-l border-gray-400">في الوقت</th>
+                  <th class="py-2 px-1.5 border-l border-gray-400">تأخر</th>
+                  <th class="py-2 px-1.5 border-l border-gray-400">بعذر</th>
+                  <th class="py-2 px-1.5 border-l border-gray-400">بدون عذر</th>
+                  <th class="py-2 px-1.5 border-l border-gray-400">النقاط</th>
+                  <th class="py-2 px-2">الانضباط السنوي</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows || '<tr><td colspan="8" class="py-4 text-center text-gray-500">لا يوجد أعضاء في هذا الصنف</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pt-4 border-t border-gray-300 flex justify-between text-xs px-4 pb-6">
+            <div><strong>المسؤول:</strong> ${currentUser ? currentUser.name : ''}</div>
+            <div><strong>ختم وإمضاء إدارة النادي</strong></div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('a4-modal').classList.remove('hidden');
+    }
+
+    function closeA4Modal() {
+      document.getElementById('a4-modal').classList.add('hidden');
+    }
+
+    // --- SETTINGS, OFFICIALS & BACKUP ---
+    function openSettingsModal(defaultTab = 'officials') {
+      renderAllLogos();
+      renderOfficialsSettingsList();
+      renderFullAuditLogs();
+      switchSettingsTab(defaultTab);
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function switchSettingsTab(tab) {
+      ['officials', 'branding', 'logs'].forEach(t => {
+        const panel = document.getElementById(`settings-panel-${t}`);
+        const btn = document.getElementById(`stab-${t}`);
+        if (t === tab) {
+          panel.classList.remove('hidden');
+          btn.className = 'px-4 py-2.5 rounded-t-xl bg-white text-earth border-t border-x border-gray-200';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'px-4 py-2.5 rounded-t-xl text-gray-500 hover:text-gray-800';
+        }
+      });
+    }
+
+    function renderOfficialsSettingsList() {
+      const container = document.getElementById('settings-officials-list');
+      container.innerHTML = db.officials
+        .map(
+          off => `
+          <div class="flex items-center justify-between p-3 bg-white text-xs">
+            <div>
+              <div class="font-extrabold text-gray-900">${off.name}</div>
+              <div class="text-gray-500 font-mono mt-0.5">الرقم السري: <strong class="text-earth">${off.pin}</strong></div>
+            </div>
+            ${
+              db.officials.length > 1
+                ? `<button onclick="removeOfficial('${off.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 font-bold hover:bg-red-100">حذف</button>`
+                : '<span class="text-[11px] text-gray-400">مسؤول رئيسي</span>'
+            }
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function addNewOfficial(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-off-name').value.trim();
+      const pin = document.getElementById('new-off-pin').value.trim();
+      if (!name || !pin) return;
+      if (db.officials.some(o => o.pin === pin)) {
+        showToast('هذا الرقم السري مستخدم لمسؤول آخر!', 'error');
+        return;
+      }
+
+      db.officials.push({ id: 'off_' + Date.now(), name, pin });
+      addAuditLog(`إضافة مسؤول جديد: ${name}`);
+      saveDB();
+      document.getElementById('new-off-name').value = '';
+      document.getElementById('new-off-pin').value = '';
+      renderOfficialsSettingsList();
+      showToast('تمت إضافة المسؤول بنجاح', 'success');
+    }
+
+    function removeOfficial(offId) {
+      const target = db.officials.find(o => o.id === offId);
+      if (!target) return;
+      db.officials = db.officials.filter(o => o.id !== offId);
+      addAuditLog(`حذف المسؤول: ${target.name}`);
+      saveDB();
+      renderOfficialsSettingsList();
+      showToast('تم حذف المسؤول', 'info');
+    }
+
+    function renderFullAuditLogs() {
+      const el = document.getElementById('settings-full-logs');
+      if (db.auditLogs.length === 0) {
+        el.innerHTML = `<p class="text-gray-400 text-center py-4">السجل فارغ.</p>`;
+        return;
+      }
+      el.innerHTML = db.auditLogs
+        .map(
+          l => `
+          <div class="bg-gray-50 p-2.5 rounded-xl border border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <span class="font-bold text-gray-800">${l.action}</span>
+            <span class="text-[11px] text-earth font-extrabold">${l.official} • ${l.time}</span>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function clearAuditLogs() {
+      db.auditLogs = [];
+      saveDB();
+      renderFullAuditLogs();
+      if (currentView === 'dashboard') renderDashboard();
+      showToast('تم مسح سجل التعديلات', 'info');
+    }
+
+    function exportBackupJSON() {
+      const dataStr = JSON.stringify(db, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tizdayt_noughlan_backup_${db.currentSeason.replace(/\s+/g, '')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل ملف النسخة الاحتياطية', 'success');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.officials && parsed.membersBySeason) {
+            db = parsed;
+            saveDB();
+            renderAllLogos();
+            populateSeasonsDropdown();
+            navigateTo('dashboard');
+            closeSettingsModal();
+            showToast('تم استيراد البيانات ومزامنتها بنجاح!', 'success');
+          } else {
+            showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+          }
+        } catch (err) {
+          showToast('خطأ في قراءة الملف', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // --- BOOTSTRAP APP ON LOAD ---
+    window.addEventListener('DOMContentLoaded', () => {
+      loadDB();
+      renderAllLogos();
+      renderQuickLoginBadges();
+    });
+  </script>
+</body>
+</html>
